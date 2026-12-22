@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0e13">
+  <title>Site Mirror — Website Archiver</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0e13;
+      --panel: #121720;
+      --panel-2: #171f2b;
+      --line: #263242;
+      --muted: #929eae;
+      --text: #ecf2f8;
+      --accent: #86e0c1;
+      --accent-2: #4cc9a4;
+      --danger: #ff8585;
+      --shadow: 0 22px 70px rgba(0,0,0,.38);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(76,201,164,.12), transparent 31rem),
+        radial-gradient(circle at 100% 20%, rgba(76,129,201,.10), transparent 29rem),
+        var(--bg);
+      color: var(--text);
+      font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .shell { width: min(940px, calc(100% - 36px)); margin: 0 auto; padding: 54px 0 46px; }
+    header { display:flex; align-items:center; justify-content:space-between; margin-bottom:54px; }
+    .brand { display:flex; gap:12px; align-items:center; font-weight:700; letter-spacing:.2px; }
+    .brand-mark { width:36px; height:36px; border-radius:11px; display:grid; place-items:center; background:linear-gradient(145deg,#9aefd2,#36aa89); color:#08140f; box-shadow:0 8px 25px rgba(76,201,164,.2); }
+    .brand-mark svg { width:20px; height:20px; }
+    .local-pill { border:1px solid var(--line); color:#aab6c5; padding:7px 11px; border-radius:99px; font-size:12px; display:flex; align-items:center; gap:7px; }
+    .local-pill::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 4px rgba(134,224,193,.1); }
+    .eyebrow { color:var(--accent); text-transform:uppercase; letter-spacing:2.1px; font-size:11px; font-weight:700; margin:0 0 12px; }
+    h1 { margin:0; font-size:clamp(34px,6vw,56px); line-height:1.06; letter-spacing:-2px; font-weight:760; }
+    h1 span { color:var(--accent); }
+    .intro { color:#a6b2c1; max-width:620px; margin:18px 0 34px; font-size:16px; line-height:1.7; }
+    .panel { background:linear-gradient(180deg,rgba(21,28,39,.97),rgba(16,22,31,.97)); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow); overflow:hidden; }
+    .panel-inner { padding:26px; }
+    label { display:block; color:#cbd5e1; font-size:13px; font-weight:650; margin-bottom:9px; }
+    .url-row { display:flex; gap:10px; }
+    input[type=url] { min-width:0; flex:1; height:53px; padding:0 16px; border-radius:11px; border:1px solid #344254; outline:none; color:var(--text); background:#0c121a; font-size:15px; transition:border .18s,box-shadow .18s; }
+    input[type=url]:focus { border-color:var(--accent-2); box-shadow:0 0 0 3px rgba(76,201,164,.12); }
+    input::placeholder { color:#647184; }
+    button { border:0; cursor:pointer; font:inherit; }
+    .primary { height:53px; padding:0 22px; border-radius:11px; background:var(--accent); color:#071710; font-weight:800; white-space:nowrap; transition:transform .15s,filter .15s; }
+    .primary:hover { filter:brightness(1.07); transform:translateY(-1px); }
+    .primary:disabled { cursor:wait; opacity:.58; transform:none; }
+    .options { margin-top:25px; padding-top:22px; border-top:1px solid var(--line); display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+    .field select { width:100%; height:42px; color:var(--text); background:#0c121a; border:1px solid #344254; border-radius:9px; padding:0 11px; outline:none; }
+    .field small { display:block; margin-top:6px; color:#78869a; font-size:11px; }
+    .check-row { grid-column:1/-1; display:flex; align-items:flex-start; gap:10px; color:#aeb9c7; font-size:13px; margin-top:1px; }
+    .check-row input { accent-color:var(--accent-2); width:16px; height:16px; margin:2px 0 0; }
+    .check-row label { display:inline; margin:0; color:inherit; font-weight:500; }
+    .status { display:none; margin-top:18px; padding:20px 22px; border:1px solid var(--line); border-radius:15px; background:rgba(16,22,31,.85); }
+    .status.visible { display:block; }
+    .status-top { display:flex; gap:15px; align-items:center; justify-content:space-between; }
+    .status-title { font-weight:750; }
+    .status-message { color:#9eacbc; font-size:13px; margin-top:3px; overflow-wrap:anywhere; }
+    .state-tag { border-radius:99px; padding:5px 9px; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.7px; background:#263442; color:#b9c8d8; }
+    .state-tag.done { color:#8ce7c4; background:rgba(76,201,164,.12); }
+    .state-tag.failed { color:#ff9d9d; background:rgba(255,133,133,.12); }
+    .progress-track { height:6px; border-radius:9px; overflow:hidden; background:#273241; margin:18px 0 13px; }
+    .progress-bar { width:5%; height:100%; border-radius:9px; background:linear-gradient(90deg,#48b891,#a6f0d6); transition:width .3s; }
+    .stats { display:flex; flex-wrap:wrap; gap:20px; color:#8795a7; font-size:12px; }
+    .stats strong { color:#e4edf6; font-weight:750; }
+    .download { display:none; margin-top:18px; width:100%; height:47px; border-radius:10px; background:#e8f7f1; color:#0b2119; font-weight:800; text-align:center; padding:12px; text-decoration:none; }
+    .download.visible { display:block; }
+    .error { display:none; margin-top:14px; color:#ffaaaa; font-size:13px; }
+    .error.visible { display:block; }
+    .below { margin:32px 0 0; display:grid; grid-template-columns:repeat(3,1fr); gap:17px; }
+    .feature { padding:17px 16px; border:1px solid rgba(48,62,79,.8); border-radius:13px; background:rgba(15,21,30,.62); }
+    .feature-icon { color:var(--accent); margin-bottom:9px; font-size:17px; }
+    .feature strong { display:block; font-size:13px; margin-bottom:4px; }
+    .feature p { color:#8e9caf; font-size:12px; line-height:1.55; margin:0; }
+    .notice { color:#7f8da0; font-size:12px; line-height:1.65; max-width:790px; margin:23px 2px 0; }
+    footer { margin-top:43px; border-top:1px solid rgba(44,58,75,.65); padding-top:18px; color:#68778a; font-size:11px; display:flex; justify-content:space-between; gap:16px; }
+    @media (max-width:700px) {
+      .shell { padding-top:28px; }
+      header { margin-bottom:38px; }
+      .url-row { flex-direction:column; }
+      .primary { width:100%; }
+      .options,.below { grid-template-columns:1fr; }
+      .panel-inner { padding:19px; }
+      .local-pill { font-size:0; gap:0; width:12px; height:12px; padding:0; }
+      .local-pill::before { width:6px;height:6px; }
+      footer { flex-direction:column; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m4.5 7.8 7.5 4.4 7.5-4.4M12 12.2V21" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></div>
+        <span>site mirror</span>
+      </div>
+      <div class="local-pill">Runs locally on your machine</div>
+    </header>
+
+    <p class="eyebrow">Rendered website archiver</p>
+    <h1>Capture the web.<br><span>Keep the details.</span></h1>
+    <p class="intro">Mirror a public website into an offline ZIP, including rendered HTML, stylesheets, scripts, images, fonts, SVGs, and many 2D/3D assets loaded by the browser.</p>
+
+    <section class="panel" aria-label="Website capture form">
+      <div class="panel-inner">
+        <form id="capture-form">
+          <label for="website-url">Website URL</label>
+          <div class="url-row">
+            <input id="website-url" type="url" placeholder="https://example.com" autocomplete="url" required>
+            <button class="primary" id="start-button" type="submit">Capture website <span aria-hidden="true">↗</span></button>
+          </div>
+
+          <div class="options">
+            <div class="field">
+              <label for="depth">Crawl depth</label>
+              <select id="depth">
+                <option value="0">Current page only</option>
+                <option value="1" selected>1 link level</option>
+                <option value="2">2 link levels</option>
+                <option value="3">3 link levels</option>
+              </select>
+              <small>How far to follow same-site links.</small>
+            </div>
+            <div class="field">
+              <label for="max-pages">Maximum pages</label>
+              <select id="max-pages">
+                <option value="1">1 page</option>
+                <option value="5">5 pages</option>
+                <option value="10" selected>10 pages</option>
+                <option value="20">20 pages</option>
+                <option value="35">35 pages</option>
+                <option value="50">50 pages</option>
+              </select>
+              <small>Hard limit on pages in this capture.</small>
+            </div>
+            <div class="field">
+              <label for="wait">Wait after page load</label>
+              <select id="wait">
+                <option value="0">No extra wait</option>
+                <option value="800">0.8 seconds</option>
+                <option value="1200" selected>1.2 seconds</option>
+                <option value="2500">2.5 seconds</option>
+                <option value="5000">5 seconds</option>
+                <option value="10000">10 seconds</option>
+              </select>
+              <small>Useful for animation and lazy-loaded content.</small>
+            </div>
+            <div class="check-row">
+              <input type="checkbox" id="external-assets" checked>
+              <label for="external-assets">Include assets hosted on other domains (CDNs, font hosts, image hosts).</label>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="status" id="status-panel" aria-live="polite">
+      <div class="status-top">
+        <div>
+          <div class="status-title" id="status-title">Preparing capture</div>
+          <div class="status-message" id="status-message">Starting…</div>
+        </div>
+        <span class="state-tag" id="state-tag">Working</span>
+      </div>
+      <div class="progress-track"><div class="progress-bar" id="progress-bar"></div></div>
+      <div class="stats">
+        <span>Pages <strong id="pages-stat">0</strong></span>
+        <span>Assets <strong id="assets-stat">0</strong></span>
+        <span>Downloaded <strong id="bytes-stat">0 B</strong></span>
+      </div>
+      <a class="download" id="download-link" href="#">Download offline ZIP ↓</a>
+      <div class="error" id="error-message"></div>
+    </section>
+
+    <div class="below">
+      <div class="feature"><div class="feature-icon">⌁</div><strong>Interaction assets</strong><p>Retains original CSS and JavaScript files where captured, so hover styles and many interactive effects remain available.</p></div>
+      <div class="feature"><div class="feature-icon">◇</div><strong>Visual resources</strong><p>Collects images, SVG, web fonts, media, and browser-loaded model files, including many 3D resources.</p></div>
+      <div class="feature"><div class="feature-icon">▣</div><strong>Offline ZIP</strong><p>Rewrites many local links and asset references, then packages the mirrored site for local hosting.</p></div>
+    </div>
+
+    <p class="notice">A website mirror is a best-effort snapshot, not a perfect clone of its server. Login-only content, backend actions, live APIs, WebSockets, DRM, and resources blocked by the site may not work offline. This tool does not bypass logins, paywalls, bot challenges, or access controls. Archive only sites you have permission to copy.</p>
+    <footer><span>Site Mirror · Local website archiver</span><span>Designed for authorized backups, testing, and offline reference.</span></footer>
+  </main>
+
+  <script>
+    const form = document.getElementById('capture-form');
+    const startButton = document.getElementById('start-button');
+    const statusPanel = document.getElementById('status-panel');
+    const statusTitle = document.getElementById('status-title');
+    const statusMessage = document.getElementById('status-message');
+    const stateTag = document.getElementById('state-tag');
+    const progressBar = document.getElementById('progress-bar');
+    const pagesStat = document.getElementById('pages-stat');
+    const assetsStat = document.getElementById('assets-stat');
+    const bytesStat = document.getElementById('bytes-stat');
+    const downloadLink = document.getElementById('download-link');
+    const errorMessage = document.getElementById('error-message');
+    let pollTimer = null;
+
+    function formatBytes(bytes) {
+      if (!bytes) return '0 B';
+      const units = ['B', 'KB', 'MB', 'GB'];
+      const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+      return `${(bytes / Math.pow(1024, index)).toFixed(index ? 1 : 0)} ${units[index]}`;
+    }
+
+    function setWorking(isWorking) {
+      startButton.disabled = isWorking;
+      startButton.textContent = isWorking ? 'Capturing…' : 'Capture website ↗';
+    }
+
+    function showState(job) {
+      statusTitle.textContent = job.stage || 'Working';
+      statusMessage.textContent = job.message || '';
+      pagesStat.textContent = `${job.pagesDone || 0}${job.pagesFound ? ` / ${job.pagesFound}` : ''}`;
+      assetsStat.textContent = job.assetsSaved || 0;
+      bytesStat.textContent = formatBytes(job.bytesSaved || 0);
+      const isDone = job.status === 'completed';
+      const isFailed = job.status === 'failed';
+      stateTag.textContent = isDone ? 'Complete' : isFailed ? 'Failed' : 'Working';
+      stateTag.className = `state-tag${isDone ? ' done' : isFailed ? ' failed' : ''}`;
+      const pct = isDone ? 100 : isFailed ? 0 : Math.min(92, 8 + (job.pagesDone || 0) * 5 + Math.min((job.assetsSaved || 0) / 8, 28));
+      progressBar.style.width = `${pct}%`;
+      if (isDone) {
+        downloadLink.href = job.downloadUrl;
+        downloadLink.classList.add('visible');
+        errorMessage.classList.remove('visible');
+        setWorking(false);
+      } else if (isFailed) {
+        errorMessage.textContent = job.message || 'Capture failed.';
+        errorMessage.classList.add('visible');
+        downloadLink.classList.remove('visible');
+        setWorking(false);
+      }
+    }
+
+    async function pollJob(id) {
+      try {
+        const response = await fetch(`/api/jobs/${encodeURIComponent(id)}`);
+        const job = await response.json();
+        if (!response.ok) throw new Error(job.error || 'Could not read capture status.');
+        showState(job);
+        if (job.status === 'completed' || job.status === 'failed') {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+      } catch (error) {
+        statusMessage.textContent = error.message;
+        clearInterval(pollTimer);
+        pollTimer = null;
+        setWorking(false);
+      }
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (pollTimer) clearInterval(pollTimer);
+      errorMessage.classList.remove('visible');
+      downloadLink.classList.remove('visible');
+      statusPanel.classList.add('visible');
+      statusTitle.textContent = 'Starting capture';
+      statusMessage.textContent = 'Checking the URL and launching the browser…';
+      stateTag.textContent = 'Working';
+      stateTag.className = 'state-tag';
+      progressBar.style.width = '5%';
+      setWorking(true);
+
+      const payload = {
+        url: document.getElementById('website-url').value.trim(),
+        depth: Number(document.getElementById('depth').value),
+        maxPages: Number(document.getElementById('max-pages').value),
+        waitAfterLoadMs: Number(document.getElementById('wait').value),
+        includeExternalAssets: document.getElementById('external-assets').checked
+      };
+
+      try {
+        const response = await fetch('/api/jobs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Could not start capture.');
+        await pollJob(result.id);
+        pollTimer = setInterval(() => pollJob(result.id), 1000);
+      } catch (error) {
+        statusTitle.textContent = 'Could not start';
+        statusMessage.textContent = error.message;
+        stateTag.textContent = 'Failed';
+        stateTag.className = 'state-tag failed';
+        errorMessage.textContent = error.message;
+        errorMessage.classList.add('visible');
+        setWorking(false);
+      }
+    });
+  </script>
+</body>
+</html>
