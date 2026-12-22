@@ -13,8 +13,10 @@ const { chromium } = require('playwright');
 
 const app = express();
 const PORT = Number(process.env.PORT || 4173);
+const HOST = process.env.HOST || '127.0.0.1';
 const ROOT = __dirname;
-const EXPORTS_DIR = path.join(ROOT, 'exports');
+// Writable-override for hosted environments (Railway/Docker): the deploy dir is read-only there.
+const EXPORTS_DIR = process.env.EXPORTS_DIR ? path.resolve(process.env.EXPORTS_DIR) : path.join(ROOT, 'exports');
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const jobs = new Map();
 const dnsCache = new Map();
@@ -583,7 +585,7 @@ app.get('/api/health', (_req, res) => res.json({ ok: true }));
 
 (async () => {
   await fsp.mkdir(EXPORTS_DIR, { recursive: true });
-  app.listen(PORT, '127.0.0.1', () => {
-    console.log(`Site Mirror is running at http://127.0.0.1:${PORT}`);
+  app.listen(PORT, process.env.HOST || '127.0.0.1', () => {
+    console.log(`Site Mirror is running at http://${process.env.HOST || '127.0.0.1'}:${PORT}`);
   });
 })();
